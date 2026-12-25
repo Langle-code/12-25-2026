@@ -3,19 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>A Warm Little Christmas</title>
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Merry &amp; Warm">
-<meta property="og:title" content="Merry &amp; Warm">
-<meta property="og:description" content="Bring the snowman to life. Find your Christmas vibe.">
-<meta property="og:url" content="https://langle-code.github.io/12-25-2026/">
-<meta property="og:image" content="https://langle-code.github.io/12-25-2026/og-christmas.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://langle-code.github.io/12-25-2026/og-christmas.png">
-<meta name="description" content="Bring the snowman to life. Find your Christmas vibe.">
-<meta name="claude:search" content="A Christmas website with a cute snowman that turns white as you hold or tap it, with a rising power-up sound, then a Happy Christmas banner with snowflakes and a tune. Also a card maker that reads your Christmas vibe from your favorite movie and song, with a card to share or download. Gold and cream in light mode, dark red and black in dark mode.">
+<title>Glow &amp; Evergreen</title>
+<meta name="claude:search" content="A Christmas tree page: press or hold the tree to fill it with green and hang ornaments and lights, with a rising power-up sound, then a Merry Christmas banner with snowflakes and a tune. Also a card maker that tells you what kind of tree you are from your favorite Christmas movie and song.">
+<meta name="description" content="Light up the Christmas tree, then find out what kind of tree you are.">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Young+Serif&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
@@ -39,14 +29,17 @@ h1{font-size:clamp(2.2rem,7vw,4rem)}
 #snow{background:none;border:0;padding:0;width:min(280px,72vw);border-radius:20px;margin:12px auto;display:block;transition:transform .25s;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #snow:active{transform:scale(.96)}
 #snow svg{width:100%;display:block}
-:root{--empty:#c9bca0}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--empty:#4a2a30}}
-:root[data-theme=dark]{--empty:#4a2a30}
+:root{--empty:#c9bca0;--tree:#2e8b57}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--empty:#2a1a1d;--tree:#238a4e}}
+:root[data-theme=dark]{--empty:#2a1a1d;--tree:#238a4e}
 #party{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:#0007;padding:20px;overflow:hidden}
 #party.on{display:grid}
 #banner{position:relative;z-index:1;background:var(--accent);color:var(--on);border:2px solid var(--line);border-radius:24px;padding:28px 36px;text-align:center}
 #banner h2{font-size:clamp(2rem,9vw,3.6rem);margin-bottom:16px}
 #banner button{margin:4px}
+#banner .x{position:absolute;top:8px;right:10px;width:38px;height:38px;padding:0;margin:0;border-radius:50%;font-size:24px;line-height:1;background:transparent;color:var(--on);border:1px solid var(--line)}
+#doneRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+[hidden]{display:none!important}
 .flake{position:absolute;top:-30px;color:#fff;text-shadow:0 0 4px #0008;animation:fall linear infinite;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.flake{display:none}}
@@ -73,39 +66,43 @@ input:not([type=radio]){font:16px Figtree,system-ui,sans-serif;padding:12px 14px
 fieldset{border:1px solid var(--line);border-radius:12px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
 canvas{width:100%;height:auto;border-radius:12px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.orn{opacity:0;transform:scale(.2);transform-box:fill-box;transform-origin:center;transition:opacity .4s,transform .45s cubic-bezier(.3,1.7,.5,1)}
+.orn.on{opacity:1;transform:none}
+.lights circle{opacity:0}
+.lit .lights circle{opacity:1;animation:blink 1.4s ease-in-out infinite}
+.lit .lights circle:nth-child(2n){animation-delay:.35s}.lit .lights circle:nth-child(3n){animation-delay:.7s}
+@keyframes blink{50%{opacity:.3}}
+#star{transition:filter .5s}.lit #star{filter:drop-shadow(0 0 7px #ffd966)}
 </style>
 </head>
 <body>
-<header><h3>Merry &amp; Warm</h3><div class="hbtns"><button id="snd" aria-pressed="true">Sound on</button><button data-menu="main" aria-haspopup="true">Menu</button></div></header>
+<header><h3>Glow &amp; Evergreen</h3><div class="hbtns"><button id="snd" aria-pressed="true">Sound on</button><button data-menu="main" aria-haspopup="true">Menu</button></div></header>
 <section id="hero">
-<h1>Bring the snowman to life</h1>
-<button id="snow" aria-label="Tap or hold to turn the snowman white">
+<h1>Light up the tree</h1>
+<button id="snow" aria-label="Tap or hold to light up the tree">
 <svg viewBox="0 0 200 240" aria-hidden="true">
-<defs><clipPath id="c"><circle cx="100" cy="170" r="64"/><circle cx="100" cy="80" r="46"/></clipPath><clipPath id="hc"><path id="h" d="M100 172C82 160 76 152 76 143C76 132 92 129 100 140C108 129 124 132 124 143C124 152 118 160 100 172Z"/></clipPath></defs>
-<path d="M42 150L8 122M22 134L10 140M158 150L192 122M178 134L190 140" stroke="#7a4a22" stroke-width="5" stroke-linecap="round" fill="none"/>
-<g style="fill:var(--empty);stroke:var(--accent);stroke-width:6"><circle cx="100" cy="170" r="64"/><circle cx="100" cy="80" r="46"/></g>
-<g style="fill:var(--empty)"><circle cx="100" cy="170" r="64"/><circle cx="100" cy="80" r="46"/></g>
-<g clip-path="url(#c)"><path id="w1" fill="#fff"/></g>
-<g fill="#231a14"><circle cx="83" cy="72" r="6"/><circle cx="117" cy="72" r="6"/></g><g fill="#fff"><circle cx="85" cy="70" r="2"/><circle cx="119" cy="70" r="2"/></g>
-<g fill="#f28b8b" opacity=".7"><circle cx="70" cy="88" r="8"/><circle cx="130" cy="88" r="8"/></g>
-<path d="M97 80L130 89L97 93Z" fill="#f07c1f"/><path d="M84 98Q100 110 116 98" stroke="#231a14" stroke-width="3" fill="none" stroke-linecap="round"/>
-<path d="M62 108Q100 130 138 108L140 122Q100 144 60 122ZM122 128L138 162L120 166L108 132Z" style="fill:var(--accent)"/>
-<path d="M70 42H130V8H70ZM55 40H145V50H55Z" fill="#231a14"/><path d="M70 30H130V40H70Z" fill="#b8860b"/>
-<use href="#h" style="fill:var(--card)"/><g clip-path="url(#hc)"><path id="w2" style="fill:var(--liq1)"/></g><use href="#h" fill="none" style="stroke:var(--accent);stroke-width:2"/>
-<g fill="#231a14"><circle cx="100" cy="190" r="5"/><circle cx="100" cy="209" r="5"/></g>
+<defs><clipPath id="c"><path d="M100 30L146 97H54Z"/><path d="M100 60L162 142H38Z"/><path d="M100 95L178 198H22Z"/></clipPath><clipPath id="hc"><path id="h" d="M100 6L104.1 16.3L115.2 17.1L106.7 24.2L109.4 34.9L100 29L90.6 34.9L93.3 24.2L84.8 17.1L95.9 16.3Z"/></clipPath></defs>
+<rect x="88" y="196" width="24" height="30" rx="3" fill="#7a4a22"/>
+<g style="fill:var(--empty);stroke:var(--accent);stroke-width:5;stroke-linejoin:round"><path d="M100 30L146 97H54Z"/><path d="M100 60L162 142H38Z"/><path d="M100 95L178 198H22Z"/></g>
+<g style="fill:var(--empty)"><path d="M100 30L146 97H54Z"/><path d="M100 60L162 142H38Z"/><path d="M100 95L178 198H22Z"/></g>
+<g clip-path="url(#c)"><path id="w1" style="fill:var(--tree)"/></g>
+<g class="lights"><circle cx="36" cy="190" r="2.6" fill="#fff3b0"/><circle cx="58" cy="194" r="2.6" fill="#fff3b0"/><circle cx="80" cy="196" r="2.6" fill="#fff3b0"/><circle cx="102" cy="197" r="2.6" fill="#fff3b0"/><circle cx="124" cy="196" r="2.6" fill="#fff3b0"/><circle cx="146" cy="194" r="2.6" fill="#fff3b0"/><circle cx="166" cy="190" r="2.6" fill="#fff3b0"/><circle cx="52" cy="138" r="2.6" fill="#fff3b0"/><circle cx="72" cy="141" r="2.6" fill="#fff3b0"/><circle cx="92" cy="142" r="2.6" fill="#fff3b0"/><circle cx="112" cy="142" r="2.6" fill="#fff3b0"/><circle cx="132" cy="141" r="2.6" fill="#fff3b0"/><circle cx="150" cy="138" r="2.6" fill="#fff3b0"/><circle cx="66" cy="95" r="2.6" fill="#fff3b0"/><circle cx="84" cy="97" r="2.6" fill="#fff3b0"/><circle cx="102" cy="97" r="2.6" fill="#fff3b0"/><circle cx="120" cy="97" r="2.6" fill="#fff3b0"/><circle cx="138" cy="95" r="2.6" fill="#fff3b0"/></g>
+<g><circle class="orn" data-t="0.15" cx="60" cy="188" r="6" fill="#fff6e0"/><circle class="orn" data-t="0.14" cx="146" cy="190" r="6" fill="#4aa3df"/><circle class="orn" data-t="0.21" cx="122" cy="178" r="6.5" fill="#f2c94c"/><circle class="orn" data-t="0.24" cx="88" cy="172" r="6.5" fill="#d63a3a"/><circle class="orn" data-t="0.36" cx="126" cy="148" r="6" fill="#fff6e0"/><circle class="orn" data-t="0.39" cx="76" cy="142" r="6" fill="#4aa3df"/><circle class="orn" data-t="0.44" cx="100" cy="132" r="5" fill="#f2c94c"/><circle class="orn" data-t="0.55" cx="116" cy="112" r="5.5" fill="#d63a3a"/><circle class="orn" data-t="0.58" cx="86" cy="106" r="5.5" fill="#f2c94c"/><circle class="orn" data-t="0.74" cx="100" cy="74" r="5" fill="#d63a3a"/></g>
+<g id="star"><use href="#h" style="fill:var(--card)"/><g clip-path="url(#hc)"><path id="w2" style="fill:var(--liq1)"/></g><use href="#h" fill="none" style="stroke:var(--accent);stroke-width:2"/></g>
 </svg></button>
-<p id="msg" aria-live="polite">Hold the snowman, or keep tapping, to turn him white.</p>
+<p id="msg" aria-live="polite">Hold the tree, or keep tapping, to light it up.</p>
+<div id="doneRow" hidden><button id="reopen" class="main">Show the banner</button><button id="again2">Play the tune</button><button id="melt2">Start over</button></div>
 </section>
 <section id="plans">
-<h2>Find your Christmas vibe</h2>
-<p style="text-align:center;color:var(--muted);margin:6px 0 0">Tell us a movie and a song. We will read your Christmas vibe and put it on a card.</p>
+<h2>What kind of tree are you?</h2>
+<p style="text-align:center;color:var(--muted);margin:6px 0 0">Tell us a movie and a song. We will find your tree, and what is waiting under it.</p>
 <form id="form">
 <label>Your name (optional)<input id="who" maxlength="24"></label>
 <label>Your favorite Christmas movie<input id="movie" maxlength="60" required></label>
 <label>Your favorite Christmas song<input id="song" maxlength="60" required></label>
 <fieldset><legend>Card color</legend>
 <label><input type="radio" name="col" value="green" checked> Green</label><label><input type="radio" name="col" value="red"> Red</label><label><input type="radio" name="col" value="gold"> Gold</label><label><input type="radio" name="col" value="white"> White</label></fieldset>
-<button class="main">Reveal my vibe</button>
+<button class="main">Show my tree</button>
 </form>
 <div id="out" hidden><div class="card" id="box"><div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="real"><canvas id="cv" width="800" height="1000" role="img" aria-label="Your Christmas card"></canvas></div></div>
 <p id="vibeLine"></p>
@@ -113,13 +110,13 @@ canvas{width:100%;height:auto;border-radius:12px}
 </section>
 <footer id="wish" hidden><h2 lang="ar" dir="rtl">عيد ميلاد مجيد</h2><p>Merry Christmas to you and everyone at your table.</p></footer>
 <div id="menu" role="menu"></div>
-<div id="party" role="dialog" aria-label="Happy Christmas"><div id="banner"><h2>Happy Christmas</h2><button id="again">Play the tune again</button><button id="melt">Start over</button></div></div>
+<div id="party" role="dialog" aria-label="Merry Christmas"><div id="banner"><button id="closeBanner" class="x" aria-label="Close">×</button><h2>Merry Christmas</h2><button id="again">Play the tune again</button><button id="melt">Start over</button></div></div>
 <script>
 const $=id=>document.getElementById(id),root=document.documentElement;
 ['contextmenu','selectstart','copy','cut','dragstart'].forEach(n=>document.addEventListener(n,e=>{if(!e.target.closest||!e.target.closest('input'))e.preventDefault()}));
 try{const t=localStorage.getItem('t');if(t)root.dataset.theme=t}catch(e){}
 
-// liquid snowman
+// liquid tree
 let level=0,target=0,slosh=4,time=0,holding=false,done=false,ac,nodes=[];
 // sounds: a rising power-up while pressing, chimes at 25/50/75%, a fanfare at 100%
 let soundOn=true,charge=null;
@@ -132,17 +129,22 @@ function fanfare(){if(!soundOn)return;audio();if(!ac)return;const t=ac.currentTi
 function revealChime(){if(!soundOn)return;audio();if(!ac)return;const t=ac.currentTime;[880,1108.7,1318.5].forEach((f,i)=>tone(f,t+i*.11,.4,'triangle',.12))}
 $('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',soundOn);if(!soundOn){chargeStop();nodes.forEach(o=>{try{o.stop()}catch(e){}});nodes=[]}};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ORN=[...document.querySelectorAll('.orn')].map(el=>({el:el,t:+el.dataset.t}));
 function wave(top,bottom,off,amp){const y=bottom+12-level*(bottom-top+24);let d='M0 260';for(let x=0;x<=200;x+=8)d+=`L${x} ${y+Math.sin(x/24+time+off)*amp}`;return d+'L200 260Z'}
-function tick(){if(holding)add(.006);if(charge&&ac)charge.o.frequency.setTargetAtTime(160+level*1000,ac.currentTime,.05);level+=(target-level)*.12;slosh+=(3-slosh)*.04;if(!still)time+=.06;$('w1').setAttribute('d',wave(34,234,0,slosh));$('w2').setAttribute('d',wave(132,172,2,2));requestAnimationFrame(tick)}
-function add(n){if(done)return;const q0=Math.floor(target*4);target=Math.min(1,target+n);const q1=Math.floor(target*4);if(q1>q0&&q1<4)ding(q1);slosh=8;$('msg').textContent=Math.round(target*100)+'% snowy';if(target>=1){done=true;holding=false;celebrate()}}
+function tick(){if(holding)add(.006);if(charge&&ac)charge.o.frequency.setTargetAtTime(160+level*1000,ac.currentTime,.05);level+=(target-level)*.12;slosh+=(3-slosh)*.04;if(!still)time+=.06;$('w1').setAttribute('d',wave(30,200,0,slosh));$('w2').setAttribute('d',level>.97?'M0 0H200V260H0Z':'');ORN.forEach(o=>o.el.classList.toggle('on',level>o.t));$('hero').classList.toggle('lit',level>.97);requestAnimationFrame(tick)}
+function add(n){if(done)return;const q0=Math.floor(target*4);target=Math.min(1,target+n);const q1=Math.floor(target*4);if(q1>q0&&q1<4)ding(q1);slosh=8;$('msg').textContent=Math.round(target*100)+'% lit';if(target>=1){done=true;holding=false;celebrate()}}
 function audio(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=ac||new A();ac.resume()}
 function tune(delay){audio();if(!ac||!soundOn)return;nodes.forEach(o=>{try{o.stop()}catch(e){}});nodes=[];let t=ac.currentTime+(typeof delay==='number'?delay:.1);
-'E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2'.split(' ').forEach(s=>{const d=+s.slice(1)*.27,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99}[s[0]];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);nodes.push(o);t+=d})}
-function celebrate(){$('msg').textContent='He is all white. Happy Christmas!';const p=$('party');p.querySelectorAll('.flake').forEach(f=>f.remove());for(let i=0;i<50;i++){const f=document.createElement('span');f.className='flake';f.textContent='❄';f.style.cssText=`left:${Math.random()*100}%;font-size:${10+Math.random()*22}px;animation-duration:${4+Math.random()*5}s;animation-delay:${-Math.random()*8}s`;p.append(f)}p.classList.add('on');chargeStop();fanfare();tune(.8);$('again').focus({preventScroll:true})}
-function melt(){chargeStop();done=false;target=0;$('party').classList.remove('on');nodes.forEach(o=>{try{o.stop()}catch(e){}});$('msg').textContent='Hold the snowman, or keep tapping, to turn him white.'}
+'g1 c1 c.5 d.5 c.5 b.5 a1 a1 a1 d1 d.5 e.5 d.5 c.5 b1 g1 g1 e1 e.5 f.5 e.5 d.5 c1 a1 g.5 g.5 a1 d1 b1 c2'.split(' ').forEach(s=>{const d=+s.slice(1)*.36,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value={g:392,a:440,b:493.88,c:523.25,d:587.33,e:659.25,f:698.46}[s[0]];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);nodes.push(o);t+=d})}
+function hush(){nodes.forEach(o=>{try{o.stop()}catch(e){}});nodes=[]}
+function showBanner(delay){const p=$('party');p.querySelectorAll('.flake').forEach(f=>f.remove());for(let i=0;i<50;i++){const f=document.createElement('span');f.className='flake';f.textContent='\u2744';f.style.cssText=`left:${Math.random()*100}%;font-size:${10+Math.random()*22}px;animation-duration:${4+Math.random()*5}s;animation-delay:${-Math.random()*8}s`;p.append(f)}p.classList.add('on');tune(delay);$('closeBanner').focus({preventScroll:true})}
+function celebrate(){$('msg').textContent='It is all lit up. Merry Christmas!';$('doneRow').hidden=false;chargeStop();fanfare();showBanner(.8)}
+// closing the banner leaves the tree lit until Start over
+function closeBanner(){$('party').classList.remove('on');hush()}
+function melt(){chargeStop();done=false;target=0;$('party').classList.remove('on');hush();$('doneRow').hidden=true;$('msg').textContent='Hold the tree, or keep tapping, to light it up.'}
 function pour(){add(.12)}
 const s=$('snow');
-s.onpointerdown=e=>{audio();add(.05);holding=true;chargeStart()};
+s.onpointerdown=e=>{if(done)return;audio();add(.05);holding=true;chargeStart()};
 ['pointerup','pointercancel','pointerleave'].forEach(n=>s.addEventListener(n,()=>{holding=false;chargeStop()}));
 addEventListener('pointerup',()=>ac&&ac.resume());
 s.onclick=e=>{audio();if(!e.detail)add(.12)};
@@ -150,6 +152,8 @@ s.oncontextmenu=e=>e.preventDefault();
 tick();
 
 $('again').onclick=()=>tune();$('melt').onclick=melt;
+$('closeBanner').onclick=closeBanner;$('party').onclick=e=>{if(e.target.id==='party')closeBanner()};
+$('reopen').onclick=()=>showBanner(.1);$('again2').onclick=()=>tune();$('melt2').onclick=melt;
 // skeleton handoff
 const looks={green:['#0f4d2e','#fff6e0','#d63a3a'],red:['#8b0f1c','#fff6e0','#2f8f57'],gold:['#d9ab3c','#2b1d05','#fffaee'],white:['#fffdf7','#3a2a0e','#b8860b']};
 let timer,blob,downloads=null;
@@ -209,9 +213,10 @@ const MOODS=[
 [/\b(crazy|wild|chaos|mad|disaster|mess|mayhem|riot|funny|vacation)\b/,[-6,2,16],[['Merry Mayhem','Your plans are bold, your timer is broken, and dinner is still amazing.'],['Glorious Disaster','Something will fall over, and you will laugh the loudest.']],[['Wild Refrain','Your soundtrack gets louder by the verse.'],['Loud and Proud','Your soundtrack has no volume knob, on purpose.']]]];
 const MOVIE_DEF=[['Cozy Dreamer','You are happiest in a warm room with something good on.'],['Festive Wanderer','You collect Christmas moments wherever you find them.'],['Gentle Spark','You light up a room without raising your voice.'],['Bright-Eyed Believer','You still get a little excited when the first lights go up.'],['Snowy Optimist','You expect the best, and the weather usually obliges.'],['Warm-Hearted Host','Your door is open and the table is always set for one more.'],['Jolly Wildcard','Nobody can predict your December, and that is the fun of it.'],['Sleepy Sweetheart','You mean to stay up for midnight, and you almost always do not.'],['Ribbon Wizard','Your gifts look so good that people hate to open them.'],['Carol Captain','You start the singing, and the whole room follows.'],['Cookie Commander','You decide the menu, and no one argues.'],['Starlight Wanderer','You walk home the long way to see the lights.'],['Mug Philosopher','You solve the world over one more warm drink.'],['Kind Rebel','You keep your own traditions, and invite everyone in.']];
 const SONG_DEF=[['Soft Melody','Your soundtrack is gentle, and it carries you through the busy days.'],['Joyful Noise','Your soundtrack is loud, happy, and very hard to resist.'],['Midnight Mood','Your soundtrack plays best after the house goes quiet.'],['Sing-Along Spirit','Your soundtrack gets stronger the more voices join in.'],['Snowfall Heart','Your soundtrack is slow, warm, and a little sentimental.'],['Jingle in Your Step','Your soundtrack follows you down every hallway.'],['Golden Hour Hum','Your soundtrack sounds best in the last light of the day.'],['Candlelit Chorus','Your soundtrack is best shared with a few close people.'],['Porch Light Tune','Your soundtrack is a welcome for whoever walks in.'],['Peppermint Pulse','Your soundtrack is bright, sharp, and a little bit sweet.'],['Fireplace Folk','Your soundtrack crackles softly and never rushes.'],['Mistletoe Melody','Your soundtrack keeps a small secret.'],['Tinsel Tempo','Your soundtrack is shiny and a little bit extra.'],['Evergreen Echo','Your soundtrack lasts long after December ends.']];
-const EVE={0:['Wrapping the last gift in pajamas, with a movie on in the background','Reading by the tree with a blanket and a very full mug','Baking one more tray of cookies than anyone asked for','Watching the tree lights flicker and not saying a word','Sitting by the window, counting the first stars','Making hot chocolate for everyone, one tall mug at a time','Rewatching your favorite Christmas movie for the fifth time this year','Writing cards by candlelight'],
-1:['Hanging the last strand of lights and taking a photo of it','Dancing around the kitchen while the food cooks','Singing every word of every Christmas song, at full volume','Dressing up for Noche Buena like it is a red carpet','Decorating the tree one more time, because it can always sparkle more','Making a wish on the first star you spot','Singing carols until your voice gives out','Setting out cookies and a little note for Santa'],
-2:['Wrapping gifts at the very last minute with tape in your teeth','Hunting for the one gift you hid too well','Running to the store for one forgotten ingredient at 10:45 pm','Untangling a knot of lights that was packed neatly last year','Hosting twelve people in a kitchen made for four','Taste-testing every dish before dinner, very dramatically','Arguing happily over which movie to watch, then falling asleep through it','Racing the clock to finish everything before midnight']};
+const GIFTS={0:['A hand-knit scarf and a mug that says best person','A stack of cozy socks and a handwritten letter','A jar of homemade jam with a very sweet note','A soft blanket big enough to share','A well-loved book with a bookmark already in it','A tin of cookies that will not last the night','A scented candle that smells like December','Matching pajamas, whether you like it or not'],
+1:['A tiny box wrapped so beautifully nobody wants to open it','Something shiny that catches the light','A pair of earrings with a story behind them','A snow globe for the shelf','Concert tickets with a bow on top','A mystery gift with three layers of tissue paper','A star-shaped ornament with your name on it','A perfume that smells like the first snow'],
+2:['A gift that needs forty-two screws and no instructions','Seventeen small presents and one huge, mysterious one','A board game that will end in a happy argument','A very loud toy meant for someone else\u2019s kid','A box inside a box inside a box','A pile of wrapping paper that is already half torn','A surprise guest and a second Christmas dinner','A bag of mystery stocking stuffers']};
+const TREES=[['Fireside Spruce','Old-Fashioned Pine','Cozy Cedar'],['Glittering Fir','Starry-Eyed Spruce','Golden Noble Fir'],['Overloaded Pine','Tinsel-Tangled Fir','Wildly Decorated Spruce']];
 const norm=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
 // does the text contain the title? tolerates typos and missing spaces; short words must match exactly
@@ -226,40 +231,42 @@ function pick(list,text,def,kind){const t=norm(text);for(const e of list)if(e[0]
  if(best){const md=best,e=md[kind+1][h%2];return{tag:e[0],line:e[1],m:[clamp(60+md[1][0]+(h>>>3)%20),clamp(60+md[1][1]+(h>>>9)%20),clamp(55+md[1][2]+(h>>>15)%25)],known:false}}
  const d=def[h%def.length];return{tag:d[0],line:d[1],m:[55+(h>>>3)%44,55+(h>>>9)%44,40+(h>>>15)%58],known:false}}
 function vibe(movie,song){const a=pick(MOVIES,movie,MOVIE_DEF,1),b=pick(SONGS,song,SONG_DEF,2),h=hash((movie+'|'+song).toLowerCase());
- const m=[0,1,2].map(i=>clamp((a.m[i]+b.m[i])/2+((h>>>(i*5))%9)-4)),top=m.indexOf(Math.max(...m)),pool=EVE[top];
+ const m=[0,1,2].map(i=>clamp((a.m[i]+b.m[i])/2+((h>>>(i*5))%9)-4)),top=m.indexOf(Math.max(...m)),pool=GIFTS[top];
  const rare=!a.known&&!b.known?'A rare pair. You really do have your own Christmas.':(!a.known||!b.known)?'A rare pick. That is what makes it yours.':'';
- return{title:a.tag+' \u00d7 '+b.tag,sub:movie.trim()+' \u00d7 '+song.trim(),blurb:a.line+' '+b.line,m:m,eve:pool[(h>>>7)%pool.length],rare:rare}}
+ return{title:a.tag+' \u00d7 '+b.tag,sub:movie.trim()+' \u00d7 '+song.trim(),blurb:a.line+' '+b.line,m:m,gift:pool[(h>>>7)%pool.length],tree:TREES[top][(h>>>11)%3],rare:rare}}
 function lines(c,text,maxW){const out=[];let line='';for(const w of text.split(' ')){const t=line?line+' '+w:w;if(c.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}out.push(line);return out}
 function draw(){const c=$('cv').getContext('2d'),[bg,ink,trim]=looks[document.querySelector('[name=col]:checked').value],serif="'Cormorant Garamond',Georgia,serif";
 const name=$('who').value.trim(),v=vibe($('movie').value,$('song').value);
 c.fillStyle=bg;c.fillRect(0,0,800,1000);c.strokeStyle=trim;c.lineWidth=2;c.strokeRect(40,40,720,920);c.lineWidth=1;c.strokeRect(52,52,696,896);c.textAlign='center';
 const rule=y=>{c.strokeStyle=trim;c.lineWidth=1.5;c.beginPath();c.moveTo(270,y);c.lineTo(378,y);c.moveTo(422,y);c.lineTo(530,y);c.stroke();c.fillStyle=trim;c.beginPath();c.moveTo(400,y-9);c.lineTo(409,y);c.lineTo(400,y+9);c.lineTo(391,y);c.fill();c.fillStyle=ink};
-c.fillStyle=ink;c.letterSpacing='7px';c.font='500 24px '+serif;c.fillText((name?name.toUpperCase()+'\u2019S':'MY')+' CHRISTMAS VIBE',400,120,640);c.letterSpacing='0px';rule(154);
-let size=80,y=240;c.font='italic 500 '+size+'px '+serif;let tl=lines(c,v.title,640);
+// a tiny tree above the heading
+c.fillStyle=trim;[[66,86,20],[76,102,28],[88,116,36]].forEach(t=>{c.beginPath();c.moveTo(400,t[0]);c.lineTo(400+t[2],t[1]+(t[1]>100?14:0));c.lineTo(400-t[2],t[1]+(t[1]>100?14:0));c.closePath();c.fill()});c.fillRect(396,122,8,9);c.beginPath();c.arc(400,62,4,0,7);c.fill();
+c.fillStyle=ink;c.letterSpacing='7px';c.font='500 24px '+serif;c.fillText((name?name.toUpperCase()+'\u2019S':'MY')+' CHRISTMAS TREE',400,166,640);c.letterSpacing='0px';rule(194);
+let size=76,y=274;c.font='italic 500 '+size+'px '+serif;let tl=lines(c,v.title,640);
 while(tl.length>2&&size>44){size-=4;c.font='italic 500 '+size+'px '+serif;tl=lines(c,v.title,640)}
 tl.forEach(t=>{c.fillText(t,400,y);y+=size*1.06});
-c.font='italic 500 28px '+serif;c.globalAlpha=.8;lines(c,v.sub,620).slice(0,2).forEach(t=>{c.fillText(t,400,y+22);y+=32});c.globalAlpha=1;y+=22;rule(y);y+=46;
-const limit=725-(v.rare?32:0);let bs=34;c.font='500 '+bs+'px '+serif;let bl=lines(c,v.blurb,620);
+c.font='italic 500 28px '+serif;c.globalAlpha=.8;lines(c,v.sub,620).slice(0,2).forEach(t=>{c.fillText(t,400,y+22);y+=32});c.globalAlpha=1;y+=18;rule(y);y+=44;
+const limit=725-(v.rare?32:0);let bs=32;c.font='500 '+bs+'px '+serif;let bl=lines(c,v.blurb,620);
 while(y+bl.length*bs*1.38>limit&&bs>22){bs-=2;c.font='500 '+bs+'px '+serif;bl=lines(c,v.blurb,620)}
 bl.forEach((t,i)=>c.fillText(t,400,y+i*bs*1.38));y+=bl.length*bs*1.38;
 if(v.rare){c.font='italic 500 24px '+serif;c.globalAlpha=.85;c.fillText(v.rare,400,y+6,640);c.globalAlpha=1}
-['COZY','SPARKLE','CHAOS'].forEach((lab,i)=>{const yy=770+i*34;c.textAlign='left';c.font='500 20px '+serif;c.letterSpacing='4px';c.fillStyle=ink;c.fillText(lab,92,yy);c.letterSpacing='0px';
+['WARMTH','SPARKLE','TINSEL'].forEach((lab,i)=>{const yy=770+i*34;c.textAlign='left';c.font='500 20px '+serif;c.letterSpacing='4px';c.fillStyle=ink;c.fillText(lab,92,yy);c.letterSpacing='0px';
  c.globalAlpha=.22;c.fillRect(250,yy-13,360,12);c.globalAlpha=1;c.fillStyle=trim;c.fillRect(250,yy-13,360*v.m[i]/100,12);c.fillStyle=ink;c.textAlign='right';c.font='500 24px '+serif;c.fillText(v.m[i]+'%',708,yy)});
-c.textAlign='center';c.fillStyle=ink;c.letterSpacing='5px';c.font='500 18px '+serif;c.fillText('ON CHRISTMAS EVE YOU ARE',400,884);c.letterSpacing='0px';
-c.font='italic 500 25px '+serif;lines(c,v.eve,640).slice(0,2).forEach((t,i)=>c.fillText(t,400,914+i*28));
-$('cv').setAttribute('aria-label','Christmas vibe card: '+v.title+'. '+v.blurb+' On Christmas Eve you are '+v.eve+'.');$('vibeLine').textContent='Your Christmas vibe: '+v.title;
+c.textAlign='center';c.fillStyle=ink;c.letterSpacing='4px';c.font='500 18px '+serif;c.fillText('YOU ARE A '+v.tree.toUpperCase(),400,876,640);c.letterSpacing='0px';
+c.font='italic 500 24px '+serif;lines(c,'Under your tree: '+v.gift,640).slice(0,2).forEach((t,i)=>c.fillText(t,400,906+i*27));
+$('cv').setAttribute('aria-label','Christmas tree card: '+v.tree+'. '+v.title+'. '+v.blurb+' Under your tree: '+v.gift+'.');$('vibeLine').textContent='Your tree: '+v.tree;
 blob=null;$('cv').toBlob(b=>blob=b,'image/png')}
 $('form').onsubmit=e=>{e.preventDefault();clearTimeout(timer);blob=null;const box=$('box');box.classList.remove('ready');$('out').hidden=false;$('note').textContent='';$('out').scrollIntoView();
 timer=setTimeout(async()=>{try{await Promise.race([Promise.all([document.fonts.load("italic 500 52px 'Cormorant Garamond'"),document.fonts.load("500 22px 'Cormorant Garamond'")]),new Promise(r=>setTimeout(r,1500))])}catch(x){}draw();box.classList.add('ready');revealChime()},900)};
-$('share').onclick=async()=>{if(!blob)return;const files=[new File([blob],'christmas-card.png',{type:'image/png'})];try{if(!navigator.canShare||!navigator.canShare({files}))throw new Error('unsupported');await navigator.share({files,title:'Happy Christmas'})}catch(x){if(x.name!=='AbortError')$('note').textContent='Sharing is not available here. Download the card, then send it from your gallery or files.'}};
-$('down').onclick=async()=>{if(!blob)return;if(!downloads){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='christmas-card.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);$('note').textContent='Check your downloads for the card.';return}try{await downloads.save({filename:'christmas-card.png',data:blob});$('note').textContent='Card saved.'}catch(x){$('note').textContent='The card was not saved. Tap Download card to try again.'}};
+$('share').onclick=async()=>{if(!blob)return;const files=[new File([blob],'christmas-tree-card.png',{type:'image/png'})];try{if(!navigator.canShare||!navigator.canShare({files}))throw new Error('unsupported');await navigator.share({files,title:'Merry Christmas'})}catch(x){if(x.name!=='AbortError')$('note').textContent='Sharing is not available here. Download the card, then send it from your gallery or files.'}};
+$('down').onclick=async()=>{if(!blob)return;if(!downloads){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='christmas-tree-card.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);$('note').textContent='Check your downloads for the card.';return}try{await downloads.save({filename:'christmas-card.png',data:blob});$('note').textContent='Card saved.'}catch(x){$('note').textContent='The card was not saved. Tap Download card to try again.'}};
 
 // origin-aware menu
 const menu=$('menu');let opener;
 const close=()=>{menu.classList.remove('open');opener&&opener.setAttribute('aria-expanded','false');opener=null};
 function open(btn){
-const items=btn.dataset.menu=='main'?[['Find my vibe',()=>$('plans').scrollIntoView()],['Build the snowman',()=>{scrollTo(0,0);pour()}],['Christmas greeting',()=>{$('wish').hidden=false;$('wish').scrollIntoView()}],['Switch theme',()=>{const dark=root.dataset.theme?root.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('t',root.dataset.theme)}catch(e){}}]]
-:[['Add snow to the snowman',()=>{scrollTo(0,0);pour()}],['Mark as favorite',()=>{btn.textContent='Favorite ★'}]];
+const items=btn.dataset.menu=='main'?[['Find my tree',()=>$('plans').scrollIntoView()],['Light the tree',()=>{scrollTo(0,0);pour()}],['Christmas greeting',()=>{$('wish').hidden=false;$('wish').scrollIntoView()}],['Switch theme',()=>{const dark=root.dataset.theme?root.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('t',root.dataset.theme)}catch(e){}}]]
+:[['Add light to the tree',()=>{scrollTo(0,0);pour()}],['Mark as favorite',()=>{btn.textContent='Favorite ★'}]];
 menu.replaceChildren(...items.map(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.role='menuitem';b.onclick=()=>{close();fn()};return b}));
 const r=btn.getBoundingClientRect(),w=210,h=menu.offsetHeight;
 const x=Math.max(10,Math.min(r.left+r.width/2>innerWidth/2?r.right-w:r.left,innerWidth-w-10));
@@ -270,7 +277,7 @@ menu.style.transformOrigin=`${r.left+r.width/2-x}px ${up?'bottom':'top'}`;
 menu.offsetWidth;menu.style.transition='';menu.classList.add('open');
 opener=btn;btn.setAttribute('aria-expanded','true');menu.firstChild.focus({preventScroll:true})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-menu]');if(b){b===opener?close():open(b)}else if(!menu.contains(e.target))close()});
-addEventListener('keydown',e=>{if(e.key=='Escape'&&opener){opener.focus();close()}});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&$('party').classList.contains('on')){closeBanner();return}if(e.key=='Escape'&&opener){opener.focus();close()}});
 addEventListener('scroll',close,{passive:true});addEventListener('resize',close);
 </script>
 </body>
